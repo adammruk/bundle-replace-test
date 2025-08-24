@@ -95,3 +95,38 @@ To learn more about React Native, take a look at the following resources:
 - [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
 - [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
 - [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+
+
+## Replace bundle:
+```bash
+# build app
+./gradlew assembleRelease
+# unzip generated apk
+apktool d app-release.apk -o app_src
+
+# edit JS file
+# pack apk again
+apktool b app_src -o app-updated.apk
+
+# optional: generate debug keys
+keytool -genkeypair \
+  -v \
+  -keystore ~/.android/debug.keystore \
+  -storepass android \
+  -alias androiddebugkey \
+  -keypass android \
+  -keyalg RSA \
+  -keysize 2048 \
+  -validity 10000 \
+  -dname "CN=Android Debug,O=Android,C=US"
+
+# sign apk
+~/Library/Android/sdk/build-tools/35.0.0/apksigner sign --ks ~/.android/debug.keystore \
+  --ks-key-alias androiddebugkey \
+  --ks-pass pass:android \
+  --key-pass pass:android \
+  app-unsigned.apk
+
+```
+
+install updated apk in simulator
