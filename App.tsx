@@ -24,14 +24,8 @@ import {
   LearnMoreLinks,
   ReloadInstructions,
 } from 'react-native/Libraries/NewAppScreen';
-// import { setCustomSourceTransformer } from 'react-native/Libraries/Image/resolveAssetSource';
 
-// setCustomSourceTransformer((source) => {
-//   console.log('--------setCustomSourceTransformer---------', source);
-//   return source;
-// });
-
-import image from './2.png';
+import image from './image.png';
 
 type SectionProps = PropsWithChildren<{
   title: string;
@@ -64,7 +58,6 @@ function Section({children, title}: SectionProps): React.JSX.Element {
 }
 
 function App(): React.JSX.Element {
-  console.log('-----------------', image);
   const isDarkMode = useColorScheme() === 'dark';
 
   const backgroundStyle = {

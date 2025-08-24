@@ -60,55 +60,48 @@ yarn ios
 
 If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+## 🔄 Replace Bundle
 
-## Step 3: Modify your app
+This guide shows you how to modify and replace the JavaScript bundle in a built APK file.
 
-Now that you have successfully run the app, let's make changes!
+### Prerequisites
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+Make sure you have the following tools installed:
+- [APKTool](https://ibotpeaches.github.io/Apktool/) for unpacking/packing APKs
+- Android SDK Build Tools (for APK signing)
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+### Step-by-step Process
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+#### 1. Build the Release APK
 
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
-
-
-## Replace bundle:
 ```bash
-# build app
+cd android
 ./gradlew assembleRelease
-# unzip generated apk
-apktool d app-release.apk -o app_src
+```
 
-# edit JS file
-# pack apk again
+#### 2. Extract the APK Contents
+
+```bash
+apktool d app/build/outputs/apk/release/app-release.apk -o app_src
+```
+
+#### 3. Modify Your JavaScript Bundle
+
+- Open `app_src/assets/index.android.bundle`
+- Search for example for `"Read the docs"` text and change it to whatever you want
+
+
+#### 4. Pack the APK
+
+```bash
 apktool b app_src -o app-updated.apk
+```
 
-# optional: generate debug keys
+#### 5. Generate Debug Keystore (if needed)
+
+If you don't have a debug keystore, generate one:
+
+```bash
 keytool -genkeypair \
   -v \
   -keystore ~/.android/debug.keystore \
@@ -119,14 +112,21 @@ keytool -genkeypair \
   -keysize 2048 \
   -validity 10000 \
   -dname "CN=Android Debug,O=Android,C=US"
+```
 
-# sign apk
-~/Library/Android/sdk/build-tools/35.0.0/apksigner sign --ks ~/.android/debug.keystore \
+#### 6. Sign the APK
+
+```bash
+~/Library/Android/sdk/build-tools/35.0.0/apksigner sign \
+  --ks ~/.android/debug.keystore \
   --ks-key-alias androiddebugkey \
   --ks-pass pass:android \
   --key-pass pass:android \
-  app-unsigned.apk
-
+  app-updated.apk
 ```
 
-install updated apk in simulator
+#### 7. Install the Updated APK and verify that the JS is updated without rebuilding!
+
+```bash
+adb install -r app-updated.apk
+```
